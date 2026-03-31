@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - Royal Catering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@400;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6A4C93',
+                        secondary: '#D4AF37',
+                        background: '#FFFFF0',
+                        foreground: '#2D2D2D',
+                        accent: '#F3E5F5'
+                    },
+                    fontFamily: {
+                        heading: ["'Playfair Display'", 'serif'],
+                        body: ["'Manrope'", 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-body bg-background">
+    <!-- Navigation -->
+    <nav class="fixed w-full top-0 z-50 bg-white/70 backdrop-blur-xl border-b border-gray-200 shadow-lg">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <a href="../index.html" class="flex items-center gap-3">
+                    <i class="fas fa-utensils text-3xl text-secondary"></i>
+                    <h1 class="text-2xl font-heading font-bold text-primary">Royal Catering</h1>
+                </a>
+                
+                <div class="flex items-center gap-6">
+                    <a href="product.html" class="text-primary hover:text-secondary transition">Browse Menu</a>
+                    <a href="profile.html" class="text-primary hover:text-secondary transition">Profile</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-24 pb-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <!-- Page Header -->
+            <div class="mb-12">
+                <h1 class="text-4xl md:text-5xl font-heading font-bold text-primary mb-4">My Orders</h1>
+                <p class="text-lg text-gray-600">Track and view your catering orders</p>
+            </div>
+            
+            <!-- Orders List -->
+            <div id="ordersList" class="space-y-6">
+                <!-- Orders will be loaded here -->
+            </div>
+            
+            <!-- Loading State -->
+            <div id="loadingState" class="text-center py-20">
+                <div class="spinner mx-auto mb-4" style="width: 48px; height: 48px; border-width: 4px;"></div>
+                <p class="text-gray-600">Loading your orders...</p>
+            </div>
+            
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-20 bg-white rounded-2xl shadow-lg">
+                <i class="fas fa-receipt text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-2xl font-heading font-bold text-primary mb-3">No orders yet</h3>
+                <p class="text-gray-600 mb-6">Start ordering delicious catering packages!</p>
+                <a href="product.html" class="btn-primary">Browse Packages</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-24 right-6 bg-white rounded-lg shadow-2xl p-4 transform translate-x-full transition-transform duration-300 z-50 hidden">
+        <div class="flex items-center gap-3">
+            <div id="toastIcon" class="text-2xl"></div>
+            <div>
+                <p id="toastTitle" class="font-bold text-foreground"></p>
+                <p id="toastMessage" class="text-sm text-gray-600"></p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from '../js/firebase-config.js';
+        import { collection, query, where, getDocs, orderBy } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+        import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { showToast } from '../js/logger.js';
+        
+        let currentUser = null;
+        
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentUser = user;
+            loadOrders();
+        });
+        
+        async function loadOrders() {
+            const ordersListContainer = document.getElementById('ordersList');
+            const loadingState = document.getElementById('loadingState');
+            const emptyState = document.getElementById('emptyState');
+            
+            try {
+                const ordersRef = collection(db, 'orders');
+                const q = query(ordersRef, where('userId', '==', currentUser.uid), orderBy('createdAt', 'desc'));
+                const querySnapshot = await getDocs(q);
+                
+                loadingState.classList.add('hidden');
+                
+                if (querySnapshot.empty) {
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+                
+                ordersListContainer.innerHTML = '';
+                
+                querySnapshot.forEach((doc) => {
+                    const order = doc.data();
+                    const orderId = doc.id;
+                    
+                    const orderCard = document.createElement('div');
+                    orderCard.className = 'bg-white rounded-2xl shadow-lg p-6 hover-lift';
+                    
+                    const statusClass = {
+                        'Pending': 'badge-pending',
+                        'Confirmed': 'badge-confirmed',
+                        'Completed': 'badge-completed'
+                    }[order.status] || 'badge-pending';
+                    
+                    orderCard.innerHTML = `
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                            <div>
+                                <h3 class="text-2xl font-heading font-bold text-primary mb-2">Order #${orderId.slice(-8).toUpperCase()}</h3>
+                                <p class="text-gray-600">Placed on ${order.createdAt ? new Date(order.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</p>
+                            </div>
+                            <span class="badge ${statusClass} mt-4 md:mt-0">${order.status}</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <div class="bg-accent/20 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-calendar mr-2 text-secondary"></i>Event Date</p>
+                                <p class="font-bold text-foreground">${order.eventDate || 'N/A'}</p>
+                            </div>
+                            <div class="bg-accent/20 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-users mr-2 text-secondary"></i>Guests</p>
+                                <p class="font-bold text-foreground">${order.numberOfGuests || 'N/A'} people</p>
+                            </div>
+                            <div class="bg-accent/20 p-4 rounded-lg">
+                                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-rupee-sign mr-2 text-secondary"></i>Total Amount</p>
+                                <p class="font-bold text-secondary text-xl">₹${order.totalAmount}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                            <p class="text-sm text-gray-600 mb-2"><i class="fas fa-map-marker-alt mr-2 text-secondary"></i>Event Location</p>
+                            <p class="text-foreground">${order.location || 'N/A'}</p>
+                        </div>
+                        
+                        <div>
+                            <p class="text-sm font-bold text-foreground mb-3">Order Items:</p>
+                            <div class="space-y-2">
+                                ${order.items.map(item => `
+                                    <div class="flex justify-between items-center bg-white p-3 rounded-lg border border-gray-200">
+                                        <div>
+                                            <p class="font-semibold text-foreground">${item.name}</p>
+                                            <p class="text-sm text-gray-600">Quantity: ${item.quantity} plates</p>
+                                        </div>
+                                        <p class="font-bold text-secondary">₹${item.price * item.quantity}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                    
+                    ordersListContainer.appendChild(orderCard);
+                });
+                
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                loadingState.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Royal Catering - Premium Indian Traditional Catering Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@400;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6A4C93',
+                        secondary: '#D4AF37',
+                        background: '#FFFFF0',
+                        foreground: '#2D2D2D',
+                        accent: '#F3E5F5'
+                    },
+                    fontFamily: {
+                        heading: ["'Playfair Display'", 'serif'],
+                        body: ["'Manrope'", 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-body bg-background text-foreground">
+    <!-- Navigation -->
+    <nav class="fixed w-full top-0 z-50 bg-white/70 backdrop-blur-xl border-b border-gray-200 shadow-lg" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-utensils text-3xl text-secondary"></i>
+                    <h1 class="text-2xl font-heading font-bold text-primary">Royal Catering</h1>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="nav-link">Home</a>
+                    <a href="#services" class="nav-link">Services</a>
+                    <a href="#packages" class="nav-link">Packages</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                    <a href="pages/product.html" class="nav-link">Browse Menu</a>
+                    <div id="userMenu" class="hidden">
+                        <button id="userMenuBtn" class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-full hover:bg-primary/90 transition">
+                            <i class="fas fa-user"></i>
+                            <span id="userName">Account</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200">
+                            <a href="pages/profile.html" class="block px-4 py-2 hover:bg-accent transition">My Profile</a>
+                            <a href="pages/orders.html" class="block px-4 py-2 hover:bg-accent transition">My Orders</a>
+                            <a href="pages/cart.html" class="block px-4 py-2 hover:bg-accent transition">Cart</a>
+                            <div id="adminLink" class="hidden">
+                                <a href="pages/admin.html" class="block px-4 py-2 hover:bg-accent transition text-secondary font-bold">Admin Dashboard</a>
+                            </div>
+                            <button id="logoutBtn" class="block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 transition">Logout</button>
+                        </div>
+                    </div>
+                    <div id="authButtons">
+                        <a href="pages/login.html" class="btn-secondary">Login</a>
+                        <a href="pages/register.html" class="btn-primary ml-3">Register</a>
+                    </div>
+                </div>
+                
+                <!-- Mobile Menu Toggle -->
+                <button id="mobileMenuBtn" class="md:hidden text-primary text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
+                <a href="#home" class="block py-2 nav-link">Home</a>
+                <a href="#services" class="block py-2 nav-link">Services</a>
+                <a href="#packages" class="block py-2 nav-link">Packages</a>
+                <a href="#contact" class="block py-2 nav-link">Contact</a>
+                <a href="pages/product.html" class="block py-2 nav-link">Browse Menu</a>
+                <div id="mobileAuthButtons" class="mt-4 flex flex-col gap-2">
+                    <a href="pages/login.html" class="btn-secondary text-center">Login</a>
+                    <a href="pages/register.html" class="btn-primary text-center">Register</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1690107751548-da27acf0b37b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA0MTJ8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBjYXRlcmluZyUyMGJ1ZmZldCUyMHNldHVwJTIwcm95YWx8ZW58MHx8fHwxNzcwOTEzMzY4fDA&ixlib=rb-4.1.0&q=85" alt="Hero Background" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-r from-primary/80 via-primary/60 to-transparent"></div>
+        </div>
+        
+        <div class="relative z-10 max-w-7xl mx-auto px-6 text-center md:text-left">
+            <div class="max-w-3xl fade-in-up">  
+                <p class="text-secondary font-bold uppercase tracking-widest text-sm mb-4">Atithi Devo Bhava</p>
+                <h1 class="text-5xl md:text-7xl font-heading font-bold text-white mb-6 leading-tight">
+                    Royal Hospitality for Your <span class="text-secondary">Special Moments</span>
+                </h1>
+                <p class="text-xl text-white/90 mb-8 leading-relaxed">
+                    Experience authentic Indian traditional catering with premium quality, royal service, and unforgettable flavors for weddings, birthdays, and celebrations.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#packages" class="bg-transparent hover:bg-blue-500 text-blue-700 font-semibold hover:text-white py-2 px-4 border border-blue-500 hover:border-transparent rounded">View Catering Packages</a>
+                    <a href="pages/product.html" class="bg-transparent hover:bg-blue-500 text-white-700 font-semibold hover:text-white py-2 px-4 border border-blue-500 hover:border-transparent rounded">Book Now</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+            <i class="fas fa-chevron-down text-white text-2xl"></i>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 md:py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 fade-in-up">
+                <p class="text-secondary font-bold uppercase tracking-widest text-sm mb-3">Our Services</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-primary mb-4">Catering for Every Occasion</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">From intimate gatherings to grand celebrations, we bring authentic Indian flavors with royal hospitality</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="service-card fade-in-up" style="animation-delay: 0.1s">
+                    <div class="service-icon">
+                        <i class="fas fa-ring text-4xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-2xl font-heading font-semibold text-primary mb-3">Wedding Catering</h3>
+                    <p class="text-gray-600">Make your special day unforgettable with our royal wedding feast featuring traditional delicacies</p>
+                </div>
+                
+                <div class="service-card fade-in-up" style="animation-delay: 0.2s">
+                    <div class="service-icon">
+                        <i class="fas fa-birthday-cake text-4xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-2xl font-heading font-semibold text-primary mb-3">Birthday Events</h3>
+                    <p class="text-gray-600">Celebrate birthdays with customized menus that delight guests of all ages</p>
+                </div>
+                
+                <div class="service-card fade-in-up" style="animation-delay: 0.3s">
+                    <div class="service-icon">
+                        <i class="fas fa-briefcase text-4xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-2xl font-heading font-semibold text-primary mb-3">Corporate Catering</h3>
+                    <p class="text-gray-600">Professional catering solutions for meetings, conferences, and corporate events</p>
+                </div>
+                
+                <div class="service-card fade-in-up" style="animation-delay: 0.4s">
+                    <div class="service-icon">
+                        <i class="fas fa-star text-4xl text-secondary"></i>
+                    </div>
+                    <h3 class="text-2xl font-heading font-semibold text-primary mb-3">Festival Catering</h3>
+                    <p class="text-gray-600">Traditional festival menus that honor cultural celebrations with authentic recipes</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="py-20 md:py-32 px-6 bg-accent/20">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 fade-in-up">
+                <p class="text-secondary font-bold uppercase tracking-widest text-sm mb-3">Simple Process</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-primary mb-4">How It Works</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Four easy steps to book your perfect catering experience</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center fade-in-up" style="animation-delay: 0.1s">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-primary text-white rounded-full flex items-center justify-center text-3xl font-bold shadow-xl">
+                        1
+                    </div>
+                    <h3 class="text-xl font-heading font-semibold text-primary mb-3">Register</h3>
+                    <p class="text-gray-600">Create your free account in seconds</p>
+                </div>
+                
+                <div class="text-center fade-in-up" style="animation-delay: 0.2s">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-primary text-white rounded-full flex items-center justify-center text-3xl font-bold shadow-xl">
+                        2
+                    </div>
+                    <h3 class="text-xl font-heading font-semibold text-primary mb-3">Choose Catering</h3>
+                    <p class="text-gray-600">Browse our premium packages and menu</p>
+                </div>
+                
+                <div class="text-center fade-in-up" style="animation-delay: 0.3s">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-primary text-white rounded-full flex items-center justify-center text-3xl font-bold shadow-xl">
+                        3
+                    </div>
+                    <h3 class="text-xl font-heading font-semibold text-primary mb-3">Customize</h3>
+                    <p class="text-gray-600">Add items to cart and customize quantities</p>
+                </div>
+                
+                <div class="text-center fade-in-up" style="animation-delay: 0.4s">
+                    <div class="w-20 h-20 mx-auto mb-6 bg-primary text-white rounded-full flex items-center justify-center text-3xl font-bold shadow-xl">
+                        4
+                    </div>
+                    <h3 class="text-xl font-heading font-semibold text-primary mb-3">Place Order</h3>
+                    <p class="text-gray-600">Confirm your event details and book</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Packages Section -->
+    <section id="packages" class="py-20 md:py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 fade-in-up">
+                <p class="text-secondary font-bold uppercase tracking-widest text-sm mb-3">Our Offerings</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-primary mb-4">Featured Catering Packages</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Handcrafted menus with authentic flavors and premium ingredients</p>
+            </div>
+            
+            <div id="featuredPackages" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Packages will be loaded dynamically -->
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="pages/product.html" class="btn-primary">View All Packages</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section id="reviews" class="py-20 md:py-32 px-6 bg-gradient-to-r from-primary/10 via-secondary/10 to-primary/10">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 fade-in-up">
+                <p class="text-secondary font-bold uppercase tracking-widest text-sm mb-3">Testimonials</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-primary mb-4">What Our Clients Say</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white/70 backdrop-blur-xl p-8 rounded-2xl shadow-xl fade-in-up" style="animation-delay: 0.1s">
+                    <div class="flex mb-4">
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                    </div>
+                    <p class="text-gray-600 mb-6 italic">"The food was absolutely divine! Every guest at our wedding couldn't stop praising the authentic flavors and royal presentation."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-bold">PS</div>
+                        <div>
+                            <p class="font-bold text-primary">Priya Sharma</p>
+                            <p class="text-sm text-gray-500">Wedding Client</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white/70 backdrop-blur-xl p-8 rounded-2xl shadow-xl fade-in-up" style="animation-delay: 0.2s">
+                    <div class="flex mb-4">
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                    </div>
+                    <p class="text-gray-600 mb-6 italic">"Professional service and delicious food. Perfect for our corporate event. Highly recommend Royal Catering!"</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-bold">RK</div>
+                        <div>
+                            <p class="font-bold text-primary">Rajesh Kumar</p>
+                            <p class="text-sm text-gray-500">Corporate Client</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white/70 backdrop-blur-xl p-8 rounded-2xl shadow-xl fade-in-up" style="animation-delay: 0.3s">
+                    <div class="flex mb-4">
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                        <i class="fas fa-star text-secondary"></i>
+                    </div>
+                    <p class="text-gray-600 mb-6 italic">"Made my daughter's birthday extra special. The team was amazing and the food quality was top-notch!"</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white font-bold">AM</div>
+                        <div>
+                            <p class="font-bold text-primary">Anita Mehta</p>
+                            <p class="text-sm text-gray-500">Birthday Event</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="relative py-20 md:py-32 px-6 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1577678550902-99b98b98dcb6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxOTJ8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjB3ZWRkaW5nJTIwZm9vZCUyMHRoYWxpJTIwcHJlbWl1bXxlbnwwfHx8fDE3NzA5MTMzNjl8MA&ixlib=rb-4.1.0&q=85" alt="Contact Background" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-primary/80"></div>
+        </div>
+        
+        <div class="relative z-10 max-w-4xl mx-auto text-center">
+            <div class="fade-in-up">
+                <p class="text-secondary font-bold uppercase tracking-widest text-sm mb-3">Get In Touch</p>
+                <h2 class="text-4xl md:text-5xl font-heading font-bold text-white mb-6">Ready to Book Your Catering?</h2>
+                <p class="text-xl text-white/90 mb-8">Contact us today to discuss your event requirements and create a memorable dining experience</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div class="bg-white/10 backdrop-blur-xl p-6 rounded-xl">
+                        <i class="fas fa-phone text-3xl text-secondary mb-3"></i>
+                        <p class="text-white font-bold mb-2">Phone</p>
+                        <p class="text-white/80">+91 98765 43210</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-xl p-6 rounded-xl">
+                        <i class="fas fa-envelope text-3xl text-secondary mb-3"></i>
+                        <p class="text-white font-bold mb-2">Email</p>
+                        <p class="text-white/80">info@royalcatering.com</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-xl p-6 rounded-xl">
+                        <i class="fas fa-map-marker-alt text-3xl text-secondary mb-3"></i>
+                        <p class="text-white font-bold mb-2">Location</p>
+                        <p class="text-white/80">Mumbai, India</p>
+                    </div>
+                </div>
+                
+                <a href="pages/register.html" class="btn-primary">Get Started Now</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-12 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <i class="fas fa-utensils text-2xl text-secondary"></i>
+                        <h3 class="text-xl font-heading font-bold">Royal Catering</h3>
+                    </div>
+                    <p class="text-white/70">Premium Indian traditional catering for your special moments</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-heading font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-white/70">
+                        <li><a href="#home" class="hover:text-secondary transition">Home</a></li>
+                        <li><a href="#services" class="hover:text-secondary transition">Services</a></li>
+                        <li><a href="#packages" class="hover:text-secondary transition">Packages</a></li>
+                        <li><a href="pages/product.html" class="hover:text-secondary transition">Browse Menu</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-heading font-bold mb-4">Services</h4>
+                    <ul class="space-y-2 text-white/70">
+                        <li>Wedding Catering</li>
+                        <li>Birthday Events</li>
+                        <li>Corporate Catering</li>
+                        <li>Festival Catering</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-heading font-bold mb-4">Follow Us</h4>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-secondary transition">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-secondary transition">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-secondary transition">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/20 pt-8 text-center text-white/70">
+                <p>&copy; 2025 Royal Catering. All rights reserved. Crafted with ❤️ for Indian Traditions.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-24 right-6 bg-white rounded-lg shadow-2xl p-4 transform translate-x-full transition-transform duration-300 z-50 hidden">
+        <div class="flex items-center gap-3">
+            <div id="toastIcon" class="text-2xl"></div>
+            <div>
+                <p id="toastTitle" class="font-bold text-foreground"></p>
+                <p id="toastMessage" class="text-sm text-gray-600"></p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/firebase-config.js"></script>
+    <script type="module" src="js/auth.js"></script>
+    <script type="module">
+        import { db } from './js/firebase-config.js';
+        import { collection, getDocs, query, where, limit } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+        
+        // Load featured packages
+        async function loadFeaturedPackages() {
+            try {
+                const productsRef = collection(db, 'products');
+                const q = query(productsRef, where('availability', '==', true), limit(6));
+                const querySnapshot = await getDocs(q);
+                
+                const packagesContainer = document.getElementById('featuredPackages');
+                packagesContainer.innerHTML = '';
+                
+                querySnapshot.forEach((doc) => {
+                    const product = doc.data();
+                    const card = document.createElement('div');
+                    card.className = 'food-card fade-in-up';
+                    card.innerHTML = `
+                        <div class="relative overflow-hidden rounded-2xl">
+                            <img src="${product.imageURL || 'https://via.placeholder.com/400x300?text=Catering+Package'}" alt="${product.name}" class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute top-4 right-4 bg-secondary text-white px-4 py-2 rounded-full font-bold">
+                                ₹${product.price}/plate
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="text-xs uppercase tracking-widest text-secondary font-bold mb-2">${product.category || 'Catering'}</div>
+                            <h3 class="text-2xl font-heading font-semibold text-primary mb-3">${product.name}</h3>
+                            <p class="text-gray-600 mb-4">${product.description || 'Delicious catering package'}</p>
+                            <a href="pages/product.html" class="btn-primary inline-block text-center w-full">View Details</a>
+                        </div>
+                    `;
+                    packagesContainer.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error loading packages:', error);
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFeaturedPackages();
+            
+            // Smooth scrolling
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+            
+            // Mobile menu toggle
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // Intersection Observer for fade-in animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            document.querySelectorAll('.fade-in-up').forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>

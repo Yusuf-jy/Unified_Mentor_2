@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Menu - Royal Catering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Playfair+Display:wght@400;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6A4C93',
+                        secondary: '#D4AF37',
+                        background: '#FFFFF0',
+                        foreground: '#2D2D2D',
+                        accent: '#F3E5F5'
+                    },
+                    fontFamily: {
+                        heading: ["'Playfair Display'", 'serif'],
+                        body: ["'Manrope'", 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-body bg-background">
+    <!-- Navigation -->
+    <nav class="fixed w-full top-0 z-50 bg-white/70 backdrop-blur-xl border-b border-gray-200 shadow-lg">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <a href="../index.html" class="flex items-center gap-3">
+                    <i class="fas fa-utensils text-3xl text-secondary"></i>
+                    <h1 class="text-2xl font-heading font-bold text-primary">Royal Catering</h1>
+                </a>
+                
+                <div class="flex items-center gap-6">
+                    <a href="cart.html" class="relative">
+                        <i class="fas fa-shopping-cart text-2xl text-primary hover:text-secondary transition"></i>
+                        <span id="cartBadge" class="absolute -top-2 -right-2 bg-secondary text-white text-xs w-6 h-6 rounded-full flex items-center justify-center font-bold hidden">0</span>
+                    </a>
+                    <div id="userMenu" class="hidden relative">
+                        <button id="userMenuBtn" class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-full hover:bg-primary/90 transition">
+                            <i class="fas fa-user"></i>
+                            <span id="userName">Account</span>
+                        </button>
+                    </div>
+                    <div id="authButtons">
+                        <a href="login.html" class="btn-secondary">Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-24 pb-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <!-- Page Header -->
+            <div class="text-center mb-12">
+                <p class="text-secondary font-bold uppercase tracking-widest text-sm mb-3">Our Menu</p>
+                <h1 class="text-4xl md:text-5xl font-heading font-bold text-primary mb-4">Browse Catering Packages</h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Discover our premium selection of authentic Indian catering packages</p>
+            </div>
+            
+            <!-- Category Filter -->
+            <div class="flex flex-wrap gap-3 justify-center mb-12">
+                <button class="category-filter active" data-category="all">All Packages</button>
+                <button class="category-filter" data-category="Wedding">Wedding</button>
+                <button class="category-filter" data-category="Birthday">Birthday</button>
+                <button class="category-filter" data-category="Corporate">Corporate</button>
+                <button class="category-filter" data-category="Festival">Festival</button>
+            </div>
+            
+            <!-- Products Grid -->
+            <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Products will be loaded dynamically -->
+            </div>
+            
+            <!-- Loading State -->
+            <div id="loadingState" class="text-center py-20">
+                <div class="spinner mx-auto mb-4" style="width: 48px; height: 48px; border-width: 4px;"></div>
+                <p class="text-gray-600">Loading delicious packages...</p>
+            </div>
+            
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden text-center py-20">
+                <i class="fas fa-utensils text-6xl text-gray-300 mb-4"></i>
+                <p class="text-xl text-gray-600">No packages available at the moment</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-24 right-6 bg-white rounded-lg shadow-2xl p-4 transform translate-x-full transition-transform duration-300 z-50 hidden">
+        <div class="flex items-center gap-3">
+            <div id="toastIcon" class="text-2xl"></div>
+            <div>
+                <p id="toastTitle" class="font-bold text-foreground"></p>
+                <p id="toastMessage" class="text-sm text-gray-600"></p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from '../js/firebase-config.js';
+        import { collection, getDocs, query, where, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+        import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+        import { logAction, showToast } from '../js/logger.js';
+        
+        let allProducts = [];
+        let currentUser = null;
+        
+        // Check auth state
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            const userMenu = document.getElementById('userMenu');
+            const authButtons = document.getElementById('authButtons');
+            
+            if (user) {
+                if (userMenu) userMenu.classList.remove('hidden');
+                if (authButtons) authButtons.classList.add('hidden');
+                
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                const userData = userDoc.data();
+                const userName = document.getElementById('userName');
+                if (userName) userName.textContent = userData?.name?.split(' ')[0] || 'Account';
+                
+                // Load cart count
+                updateCartBadge();
+            } else {
+                if (userMenu) userMenu.classList.add('hidden');
+                if (authButtons) authButtons.classList.remove('hidden');
+            }
+        });
+        
+        // Load products
+        async function loadProducts(category = 'all') {
+            const productsGrid = document.getElementById('productsGrid');
+            const loadingState = document.getElementById('loadingState');
+            const emptyState = document.getElementById('emptyState');
+            
+            try {
+                loadingState.classList.remove('hidden');
+                productsGrid.innerHTML = '';
+                emptyState.classList.add('hidden');
+                
+                if (allProducts.length === 0) {
+                    const productsRef = collection(db, 'products');
+                    const querySnapshot = await getDocs(productsRef);
+                    allProducts = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                }
+                
+                // Filter products
+                let filteredProducts = category === 'all' 
+                    ? allProducts 
+                    : allProducts.filter(p => p.category === category);
+                
+                // Only show available products
+                filteredProducts = filteredProducts.filter(p => p.availability === true);
+                
+                loadingState.classList.add('hidden');
+                
+                if (filteredProducts.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+                
+                filteredProducts.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'food-card';
+                    card.innerHTML = `
+                        <div class="relative overflow-hidden rounded-t-2xl">
+                            <img src="${product.imageURL || 'https://via.placeholder.com/400x300?text=Catering+Package'}" alt="${product.name}" class="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute top-4 right-4 bg-secondary text-white px-4 py-2 rounded-full font-bold">
+                                ₹${product.price}/plate
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="text-xs uppercase tracking-widest text-secondary font-bold mb-2">${product.category || 'Catering'}</div>
+                            <h3 class="text-2xl font-heading font-semibold text-primary mb-3">${product.name}</h3>
+                            <p class="text-gray-600 mb-4">${product.description || 'Delicious catering package'}</p>
+                            <button 
+                                class="btn-primary w-full add-to-cart-btn" 
+                                data-product-id="${product.id}"
+                                data-product-name="${product.name}"
+                                data-product-price="${product.price}"
+                                data-product-image="${product.imageURL || ''}"
+                            >
+                                <i class="fas fa-cart-plus mr-2"></i>
+                                Add to Cart
+                            </button>
+                        </div>
+                    `;
+                    productsGrid.appendChild(card);
+                });
+                
+                // Add event listeners to add-to-cart buttons
+                document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                    btn.addEventListener('click', handleAddToCart);
+                });
+                
+            } catch (error) {
+                console.error('Error loading products:', error);
+                loadingState.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            }
+        }
+        
+        // Add to cart handler
+        async function handleAddToCart(e) {
+            if (!currentUser) {
+                showToast('Info', 'Please login to add items to cart', 'info');
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+            
+            const btn = e.currentTarget;
+            const productId = btn.dataset.productId;
+            const productName = btn.dataset.productName;
+            const productPrice = parseFloat(btn.dataset.productPrice);
+            const productImage = btn.dataset.productImage;
+            
+            // Show loading
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner mx-auto"></div>';
+            
+            try {
+                const cartRef = doc(db, 'cart', currentUser.uid);
+                const cartDoc = await getDoc(cartRef);
+                
+                let cartData = cartDoc.exists() ? cartDoc.data() : { items: [], total: 0 };
+                
+                // Check if item already in cart
+                const existingItemIndex = cartData.items.findIndex(item => item.productId === productId);
+                
+                if (existingItemIndex > -1) {
+                    // Increment quantity
+                    cartData.items[existingItemIndex].quantity += 1;
+                } else {
+                    // Add new item
+                    cartData.items.push({
+                        productId,
+                        name: productName,
+                        price: productPrice,
+                        imageURL: productImage,
+                        quantity: 1
+                    });
+                }
+                
+                // Calculate total
+                cartData.total = cartData.items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                cartData.updatedAt = serverTimestamp();
+                
+                // Save to Firestore
+                await setDoc(cartRef, cartData);
+                
+                // Log action
+                await logAction('add_to_cart', currentUser.uid, 'user', { productId, productName });
+                
+                showToast('Success', `${productName} added to cart!`, 'success');
+                updateCartBadge();
+                
+                // Reset button
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-cart-plus mr-2"></i>Add to Cart';
+                
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+                showToast('Error', 'Failed to add to cart', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-cart-plus mr-2"></i>Add to Cart';
+            }
+        }
+        
+        // Update cart badge
+        async function updateCartBadge() {
+            if (!currentUser) return;
+            
+            try {
+                const cartDoc = await getDoc(doc(db, 'cart', currentUser.uid));
+                if (cartDoc.exists()) {
+                    const cartData = cartDoc.data();
+                    const totalItems = cartData.items.reduce((sum, item) => sum + item.quantity, 0);
+                    const badge = document.getElementById('cartBadge');
+                    
+                    if (totalItems > 0) {
+                        badge.textContent = totalItems;
+                        badge.classList.remove('hidden');
+                    } else {
+                        badge.classList.add('hidden');
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating cart badge:', error);
+            }
+        }
+        
+        // Category filter
+        document.querySelectorAll('.category-filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-filter').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                loadProducts(btn.dataset.category);
+            });
+        });
+        
+        // Initialize
+        loadProducts();
+    </script>
+    
+    <style>
+       .category-filter {
+    padding: 0.5rem 1.5rem;
+    border-radius: 9999px;
+    border: 2px solid #6A4C93;
+    color: #6A4C93;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.category-filter:hover {
+    background: #6A4C93;
+    color: white;
+}
+
+.category-filter.active {
+    background: #6A4C93;
+    color: white;
+}
+
+    </style>
+</body>
+</html>
